@@ -1,0 +1,42 @@
+{
+    "name": "corsedag/scru128",
+    "description": "Pure-PHP SCRU128 identifier library with first-class Laravel support",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.1",
+        "ext-gmp": "*"
+    },
+    "require-dev": {
+        "pestphp/pest": "^2.0",
+        "laravel/framework": "^10.0|^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Corsedag\\Scru128\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Corsedag\\Scru128\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Corsedag\\Scru128\\Scru128ServiceProvider"
+            ],
+            "aliases": {
+                "Scru128": "Corsedag\\Scru128\\Facades\\Scru128"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

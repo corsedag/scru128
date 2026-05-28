@@ -1,0 +1,18 @@
+# Composer dependencies — installed via `composer install`, never committed.
+/vendor/
+
+# Library lock file — Composer recommends NOT committing this for packages
+# that are meant to be required as dependencies (only commit it for apps).
+/composer.lock
+
+# PHPUnit / Pest caches
+.phpunit.result.cache
+/.phpunit.cache/
+
+# Local Claude Code settings (per-machine, not shared)
+/.claude/settings.local.json
+
+# Editor / OS cruft
+/.idea/
+/.vscode/
+.DS_Store
