@@ -40,6 +40,23 @@ echo $id->entropy;
 $id = Scru128Id::fromString('0372hg16csmsm50l8dikcvukc');
 ```
 
+### Backfilling with a past timestamp
+
+To assign IDs to historical records so they sort by their original creation
+time, build an ID directly from a timestamp (Unix milliseconds). The counter
+and entropy fields are filled with CSPRNG randomness. Do **not** use the
+generator for this — it is monotonic-forward and treats past times as clock
+rollback.
+
+```php
+$ms = $createdAt->getTimestampMs();         // Carbon; or (int) $dt->format('Uv')
+$id = Scru128Id::fromTimestamp($ms);
+```
+
+IDs from `fromTimestamp()` sort chronologically by timestamp. IDs sharing the
+same millisecond are unique but have no guaranteed order among themselves; if
+you need that, manage `counter_lo` yourself via the constructor.
+
 ### Laravel (Facade)
 
 ```php

@@ -49,6 +49,56 @@ describe('constructor', function () {
 });
 
 // ---------------------------------------------------------------------------
+// fromTimestamp factory (backfilling)
+// ---------------------------------------------------------------------------
+
+describe('fromTimestamp', function () {
+    it('stamps the given timestamp', function () {
+        $ms = 1_614_852_000_000; // 2021-03-04 10:00:00 UTC
+        expect(Scru128Id::fromTimestamp($ms)->timestamp)->toBe($ms);
+    });
+
+    it('fills counter and entropy fields within range', function () {
+        $id = Scru128Id::fromTimestamp(1_614_852_000_000);
+        expect($id->counterHi)->toBeGreaterThanOrEqual(0)->toBeLessThanOrEqual(Scru128Id::MAX_COUNTER_HI)
+            ->and($id->counterLo)->toBeGreaterThanOrEqual(0)->toBeLessThanOrEqual(Scru128Id::MAX_COUNTER_LO)
+            ->and($id->entropy)->toBeGreaterThanOrEqual(0)->toBeLessThanOrEqual(Scru128Id::MAX_ENTROPY);
+    });
+
+    it('randomises fields across calls with the same timestamp', function () {
+        $ms = 1_614_852_000_000;
+        $ids = [];
+        for ($i = 0; $i < 50; $i++) {
+            $ids[] = (string) Scru128Id::fromTimestamp($ms);
+        }
+        // All distinct — collision probability is negligible (80 random bits).
+        expect(count(array_unique($ids)))->toBe(50);
+    });
+
+    it('produces IDs that sort chronologically by timestamp', function () {
+        $earlier = Scru128Id::fromTimestamp(1_614_852_000_000); // 2021
+        $later   = Scru128Id::fromTimestamp(1_735_689_600_000); // 2025
+        expect($earlier->compareTo($later))->toBeLessThan(0)
+            ->and(strcmp($earlier->encode(), $later->encode()))->toBeLessThan(0);
+    });
+
+    it('accepts boundary timestamps', function () {
+        expect(Scru128Id::fromTimestamp(0)->timestamp)->toBe(0)
+            ->and(Scru128Id::fromTimestamp(Scru128Id::MAX_TIMESTAMP)->timestamp)->toBe(Scru128Id::MAX_TIMESTAMP);
+    });
+
+    it('rejects an out-of-range timestamp', function () {
+        expect(fn () => Scru128Id::fromTimestamp(Scru128Id::MAX_TIMESTAMP + 1))
+            ->toThrow(InvalidArgumentException::class);
+    });
+
+    it('round-trips through encode/fromString', function () {
+        $id = Scru128Id::fromTimestamp(1_614_852_000_000);
+        expect(Scru128Id::fromString((string) $id)->equals($id))->toBeTrue();
+    });
+});
+
+// ---------------------------------------------------------------------------
 // Encoding — spec test vectors from base36_128.c
 // ---------------------------------------------------------------------------
 

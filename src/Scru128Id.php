@@ -44,6 +44,28 @@ final class Scru128Id implements Stringable
     }
 
     /**
+     * Builds an ID stamped with a specific timestamp and cryptographically
+     * random counter and entropy fields.
+     *
+     * Intended for backfilling historical records: the resulting IDs sort
+     * chronologically by their embedded timestamp. Because the counter fields
+     * are random rather than sequential, IDs sharing the same millisecond are
+     * unique but have no guaranteed relative order among themselves.
+     *
+     * @param int $timestamp Unix time in milliseconds (0 .. 2^48 - 1).
+     */
+    public static function fromTimestamp(int $timestamp): self
+    {
+        $r = random_bytes(10);
+
+        $counterHi = (ord($r[0]) << 16) | (ord($r[1]) << 8) | ord($r[2]);
+        $counterLo = (ord($r[3]) << 16) | (ord($r[4]) << 8) | ord($r[5]);
+        $entropy   = (ord($r[6]) << 24) | (ord($r[7]) << 16) | (ord($r[8]) << 8) | ord($r[9]);
+
+        return new self($timestamp, $counterHi, $counterLo, $entropy);
+    }
+
+    /**
      * Decodes a 25-character Base36 string into a Scru128Id.
      *
      * Case-insensitive. Rejects strings of wrong length, invalid characters,
